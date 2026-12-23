@@ -47,4 +47,4 @@ jobs:
             "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=spike-dummy-audience" | jq -r .value)"
           echo "::add-mask::${token}"
           jq -rRc '"spike-claims " + (split(".")[1] | gsub("-"; "+") | gsub("_"; "/") | @base64d | fromjson
-            | {job_workflow_ref, job_workflow_sha, workflow_ref, workflow_sha, repository, event_name, runner_environment} | tojson)' <<< "${token}"
+            | {job_workflow_ref, job_workflow_sha, workflow_ref, workflow_sha, repository, event_name, runner_environment, ref, ref_type, repository_id, repository_owner_id, run_id, run_attempt, sub, iss, lifetime: (.exp - .iat), has_jti: (.jti != null)} | tojson)' <<< "${token}"
