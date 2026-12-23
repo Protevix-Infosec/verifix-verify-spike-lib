@@ -1,0 +1,50 @@
+# Throwaway test of nested reusable workflows. Not a product; do not use.
+# No secrets, no checkout, no third-party action, no callback.
+name: spike-verify
+
+on:
+  workflow_call:
+    inputs:
+      scan_job_id:
+        type: string
+        required: true
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  verify:
+    name: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      contents: read
+    steps:
+      - name: Print file marker and event kind
+        env:
+          KIND: ${{ github.event.client_payload.kind }}
+        run: |
+          set -euo pipefail
+          [[ "${KIND}" == "verify" ]] || { echo "spike: kind is not the exact text verify"; exit 1; }
+          echo "spike-marker nested verify.yml, LIBRARY file, pinned commit"
+
+  report:
+    name: report
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      id-token: write
+    steps:
+      # Prints chosen claims only. The token is masked, never printed or sent on.
+      - name: Print chosen token claims
+        run: |
+          set -euo pipefail
+          token="$(curl -sS --fail --max-time 20 -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" \
+            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=spike-dummy-audience" | jq -r .value)"
+          echo "::add-mask::${token}"
+          jq -rRc '"spike-claims " + (split(".")[1] | gsub("-"; "+") | gsub("_"; "/") | @base64d | fromjson
+            | {job_workflow_ref, job_workflow_sha, workflow_ref, workflow_sha, repository, event_name, runner_environment} | tojson)' <<< "${token}"
