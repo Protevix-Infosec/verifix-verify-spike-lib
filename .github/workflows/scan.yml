@@ -24,7 +24,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - run: echo "spike scan job, LIBRARY file, pinned commit"
+      - run: echo "spike scan job, LIBRARY file, newer main (must not run)"
 
   report:
     name: report

@@ -29,7 +29,7 @@ jobs:
         run: |
           set -euo pipefail
           [[ "${KIND}" == "verify" ]] || { echo "spike: kind is not the exact text verify"; exit 1; }
-          echo "spike-marker nested verify.yml, LIBRARY file, pinned commit"
+          echo "spike-marker nested verify.yml, LIBRARY file, newer main (must not run)"
 
   report:
     name: report
